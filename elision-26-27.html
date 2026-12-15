@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Elisión 26/27</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}html,body{height:100%}
+body{background:#000;color:#f4f3f0;font-family:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;padding:24px}
+main{width:100%;max-width:400px}h1{font-size:34px;font-weight:600;letter-spacing:-.02em;margin-bottom:8px}p{color:#a9aca5;font-size:16px;line-height:1.45}
+form{margin-top:28px;display:flex;flex-direction:column;gap:12px}label{font-size:14px;color:#a9aca5}
+input{width:100%;background:#111;border:1px solid #3a3d38;border-radius:10px;color:#f4f3f0;font:inherit;font-size:18px;padding:14px 16px}input:focus{outline:2px solid #7aa7e8;border-color:transparent}
+button{background:#f4f3f0;color:#111;border:0;border-radius:10px;font:inherit;font-size:17px;font-weight:600;padding:14px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+#m{min-height:24px;margin-top:16px}
+</style></head><body><main><h1>Elisión 26/27</h1><p>Presentación interna de Horizons Architecture.</p>
+<form id="f"><label for="c">Contraseña</label><input id="c" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus><button id="b">Abrir</button></form>
+<p id="m" role="status" aria-live="polite"></p></main>
+<script>(function(){
+var P={"sal":"rUxX3hPTG3DPSUtwmFK9Bg==","it":600000,"dir":"elision-26-27-datos/","tam":[14744848,4515186,5951269,5679847,6054932,5430098,5523990,5803097,32703375]},total=P.tam.reduce(function(a,b){return a+b},0),llave,hecho=[];
+var f=document.getElementById('f'),c=document.getElementById('c'),b=document.getElementById('b'),m=document.getElementById('m');
+function avance(){var s=0;for(var i=0;i<hecho.length;i++)s+=hecho[i]||0;m.textContent='Cargando la presentación: '+Math.min(99,Math.floor(100*s/total))+' %'}
+async function baja(i){var r=await fetch(P.dir+i+'.bin');if(!r.ok)throw new Error('red');var l=r.body.getReader(),u=new Uint8Array(P.tam[i]),n=0;
+  for(;;){var x=await l.read();if(x.done)break;u.set(x.value,n);n+=x.value.length;hecho[i]=n;avance()}if(n!==P.tam[i])throw new Error('red');return u}
+async function abre(i,u){return crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12),additionalData:new TextEncoder().encode(String(i))},llave,u.subarray(12))}
+var primera;
+f.addEventListener('submit',async function(e){e.preventDefault();b.disabled=true;hecho=[];m.textContent='Un momento…';
+  try{
+    var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(c.value.trim()),'PBKDF2',false,['deriveKey']);
+    llave=await crypto.subtle.deriveKey({name:'PBKDF2',salt:Uint8Array.from(atob(P.sal),function(x){return x.charCodeAt(0)}),iterations:P.it,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+    primera=primera||await baja(0);var h;
+    try{h=new TextDecoder().decode(await abre(0,primera))}catch(x){m.textContent='La contraseña no es correcta.';b.disabled=false;c.select();return}
+    hecho[0]=P.tam[0];
+    for(var i=1;i<P.tam.length;i++){var u=URL.createObjectURL(new Blob([await abre(i,await baja(i))],{type:'video/mp4'}));h=h.split('@@VIDEO'+i+'@@').join(u)}
+    document.open();document.write(h);document.close();
+  }catch(x){m.textContent='No se pudo cargar. Revisa tu conexión y vuelve a intentar.';b.disabled=false}
+});})();</script></body></html>
