@@ -13,7 +13,7 @@ button{background:#f4f3f0;color:#111;border:0;border-radius:10px;font:inherit;fo
 <form id="f"><label for="c">Contraseña</label><input id="c" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" autofocus><button id="b">Abrir</button></form>
 <p id="m" role="status" aria-live="polite"></p></main>
 <script>(function(){
-var P={"sal":"6mj9ZF4DHNM69JM9kZrwlg==","it":600000,"dir":"elision-26-27-datos/","tam":[14747598,4515186,5951269,5679847,6054932,5430098,5523990,5803097,32703375]},total=P.tam.reduce(function(a,b){return a+b},0),llave,hecho=[];
+var P={"sal":"yrEnWDK79/h03HHdoUa/KA==","it":600000,"dir":"elision-26-27-datos/","tam":[19653739,4515186,5951269,5679847,6054932,5430098,5523990,5803097,32703375]},total=P.tam.reduce(function(a,b){return a+b},0),llave,hecho=[];
 var f=document.getElementById('f'),c=document.getElementById('c'),b=document.getElementById('b'),m=document.getElementById('m');
 function avance(){var s=0;for(var i=0;i<hecho.length;i++)s+=hecho[i]||0;m.textContent='Cargando la presentación: '+Math.min(99,Math.floor(100*s/total))+' %'}
 async function baja(i){var r=await fetch(P.dir+i+'.bin');if(!r.ok)throw new Error('red');var l=r.body.getReader(),u=new Uint8Array(P.tam[i]),n=0;
@@ -30,4 +30,9 @@ f.addEventListener('submit',async function(e){e.preventDefault();b.disabled=true
     for(var i=1;i<P.tam.length;i++){var u=URL.createObjectURL(new Blob([await abre(i,await baja(i))],{type:'video/mp4'}));h=h.split('@@VIDEO'+i+'@@').join(u)}
     document.open();document.write(h);document.close();
   }catch(x){m.textContent='No se pudo cargar. Revisa tu conexión y vuelve a intentar.';b.disabled=false}
-});})();</script></body></html>
+});
+// La liga que abre sola lleva la clave al final (#k=...): se quita de la dirección y la pestaña la recuerda por si se recarga.
+var q=/^#k=(.+)$/.exec(location.hash),g=null;try{g=sessionStorage.getItem('elision-k')}catch(x){}
+if(q){g=decodeURIComponent(q[1]);history.replaceState(null,'',location.pathname);try{sessionStorage.setItem('elision-k',g)}catch(x){}}
+if(g){c.value=g;f.requestSubmit()}
+})();</script></body></html>
